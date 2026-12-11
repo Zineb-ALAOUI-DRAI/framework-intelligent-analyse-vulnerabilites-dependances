@@ -1,0 +1,13 @@
+# Framework d'analyse des vulnérabilités de dépendances — Phase 2
+# Python 3.10+
+
+fastapi>=0.110
+uvicorn[standard]>=0.29
+SQLAlchemy>=2.0
+PyMySQL>=1.1            # driver MySQL 8 (service du docker-compose VulnShop)
+python-multipart>=0.0.9  # upload de fichiers (endpoint /api/sbom/ingest)
+APScheduler>=3.10        # surveillance continue (Phase 7)
+
+# Développement / tests
+pytest>=8.0
+fpdf2>=2.7

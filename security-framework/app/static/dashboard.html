@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyse des dépendances</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161d2b; --card:#1b2433; --soft:#131a27; --border:#263044;
+    --ink:#e9eef6; --muted:#8b93a8; --teal:#9fe5d8; --teal2:#5ec6b8; --maroon:#6f2230;
+    --crit:#e05561; --high:#e59447; --med:#d8c04a; --low:#4bbf7b; --unk:#8b93a8;
+    --nav-h:64px; --side-w:230px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:inherit}
+  /* Sidebar */
+  .sidebar{position:fixed;top:0;bottom:0;left:0;width:var(--side-w);background:#0b0f17;
+    border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 10px 24px}
+  .brand .dots{display:flex;gap:5px} .brand .dots i{width:9px;height:9px;border-radius:50%;display:block}
+  .brand .dots i:nth-child(1){background:var(--crit)} .brand .dots i:nth-child(2){background:var(--high)} .brand .dots i:nth-child(3){background:var(--teal2)}
+  .brand b{font-size:17px}
+  .nav-item{display:flex;align-items:center;gap:12px;color:var(--muted);padding:12px 14px;border-radius:12px;
+    cursor:pointer;font-size:14px;margin-bottom:4px;user-select:none}
+  .nav-item:hover{background:#141b28;color:var(--ink)}
+  .nav-item.active{background:linear-gradient(90deg,var(--maroon),#4d1822);color:#fff;font-weight:600;box-shadow:0 6px 18px -8px var(--maroon)}
+  .nav-item .ic{width:18px;text-align:center;opacity:.9}
+  .side-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:10px 14px;border-top:1px solid var(--border)}
+  .side-foot .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--low);margin-right:7px}
+  /* Topbar */
+  .topbar{position:fixed;top:0;left:var(--side-w);right:0;height:var(--nav-h);display:flex;align-items:center;
+    gap:16px;padding:0 26px;background:var(--bg);z-index:5}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));
+    display:flex;align-items:center;justify-content:center;color:#09231f;font-weight:700}
+  .who b{font-size:15px} .who span{display:block;color:var(--muted);font-size:12px}
+  .topbar .spacer{flex:1}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:9px 13px;width:260px}
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-size:13px;width:100%}
+  .bell,.sbomsel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--ink)}
+  /* Content */
+  .content{margin-left:var(--side-w);margin-top:var(--nav-h);padding:22px 26px 40px;max-width:1240px}
+  .view{display:none} .view.active{display:block}
+  h2.sec{font-size:18px;margin:4px 0 18px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:20px}
+  .panel h3{font-size:15px;margin:0 0 4px} .panel .psub{color:var(--muted);font-size:12px;margin-bottom:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .kpi .chip{width:38px;height:38px;border-radius:11px;background:#223042;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+  .kpi .n{font-size:24px;font-weight:700} .kpi .l{color:var(--muted);font-size:12px;margin-top:2px}
+  .kpi .d{color:var(--teal);font-size:11px;margin-top:8px}
+  .kpi.alert .n{color:var(--crit)} .kpi.alert .chip{background:#3a2026}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px} .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  /* Donut / gauge / bars */
+  .donut{display:flex;align-items:center;gap:18px}
+  .legend{font-size:13px} .leg{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .gaugewrap{display:flex;flex-direction:column;align-items:center}
+  .bar-row{display:flex;align-items:center;gap:12px;margin:11px 0;font-size:13px}
+  .bar-label{width:150px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{flex:1;background:#0f1622;border-radius:7px;height:14px;overflow:hidden}
+  .bar-fill{display:block;height:100%;border-radius:7px;min-width:4px}
+  .bar-val{width:42px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  /* Chips filters */
+  .chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .chip-f{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .chip-f.active{background:var(--teal);color:#09231f;border-color:var(--teal)}
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;color:#09120f;font-size:11px;font-weight:700;white-space:nowrap}
+  .b-CRITICAL,.b-ÉLEVÉE{background:var(--crit);color:#fff} .b-HIGH{background:var(--high);color:#2a1705}
+  .b-MEDIUM,.b-MOYENNE{background:var(--med);color:#2a2405} .b-LOW,.b-FAIBLE{background:var(--low);color:#05210f}
+  .b-REACHABLE{background:var(--crit);color:#fff} .b-INCOMPLETE{background:var(--high);color:#2a1705} .b-NOT_REACHED{background:var(--low);color:#05210f}
+  .b-UNKNOWN,.b-INDÉTERMINÉE{background:#2a3446;color:var(--muted)} .b-NEW,.b-REOPENED{background:#2a3446;color:var(--ink)} .b-RESOLVED{background:var(--low);color:#05210f}
+  .pill-pd{background:#3a2026;color:var(--crit);border:1px solid var(--crit);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700}
+  .score{font-weight:700;font-variant-numeric:tabular-nums}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .sub{color:var(--muted);font-size:12px}
+  .empty{color:var(--muted);padding:22px;text-align:center}
+  /* Méthodologie */
+  .note{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--muted);font-size:13px;line-height:1.65;margin-bottom:16px}
+  .note b{color:var(--ink)} .note code{background:#0f1622;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--teal)}
+  .formula{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:2px 0 6px}
+  .fx{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:center;flex:1;min-width:120px;display:flex;flex-direction:column;justify-content:center}
+  .fx .fl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .fx .fv{font-weight:700;margin-top:4px;font-size:15px} .fx .fr{color:var(--teal);font-size:11px;margin-top:4px}
+  .fx.tot{background:linear-gradient(135deg,var(--maroon),#4d1822);border-color:var(--maroon)} .fx.tot .fv{color:#fff}
+  .op{display:flex;align-items:center;font-size:22px;color:var(--muted);font-weight:700}
+  .pts{display:inline-block;min-width:52px;text-align:center;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+  .pts-hi{background:#3a2026;color:var(--crit)} .pts-mid{background:#332a18;color:var(--high)} .pts-lo{background:#13271b;color:var(--low)} .pts-unk{background:#2a3446;color:var(--muted)}
+  .mtable td{vertical-align:top} .mtable td:first-child{white-space:nowrap} .mtable .state{font-weight:700;color:var(--ink)}
+  /* Preuve dépliable (Classement) */
+  .riskrow:hover{background:#141b28} .caret{color:var(--teal);white-space:nowrap;font-weight:600}
+  .evrow>td{background:var(--soft);padding:0;border-bottom:2px solid var(--border)}
+  .ev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:16px 14px}
+  @media(max-width:900px){.ev{grid-template-columns:1fr}}
+  .ev-sec{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+  .ev-wide{grid-column:1/-1;border-left:3px solid var(--teal)}
+  .pdfbtn{float:right;cursor:pointer;font-size:11px;font-weight:700;color:var(--teal);border:1px solid var(--teal);border-radius:7px;padding:3px 9px} .pdfbtn:hover{background:var(--teal);color:#07251d}
+  .devp{margin:7px 0;font-size:13px;color:var(--ink);line-height:1.65} .devp:first-child{margin-top:0} .devp b{color:#fff}
+  .ev-h{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:11px}
+  .kv{margin:8px 0;font-size:12px}
+  .ev-k{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+  .ev-v{display:block;color:var(--ink);word-break:break-word;line-height:1.5}
+  .ev-note{color:var(--muted);font-style:italic}
+  .pathnode{display:inline-block;background:#0f1622;border:1px solid var(--border);border-radius:6px;padding:2px 7px;margin:2px 0;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--teal)}
+  .patharr{color:var(--muted);margin:0 3px}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="brand"><span class="dots"><i></i><i></i><i></i></span></div>
+  <div class="nav-item active" data-view="overview" onclick="setView('overview')"><span class="ic">▦</span> Vue d'ensemble</div>
+  <div class="nav-item" data-view="risk" onclick="setView('risk')"><span class="ic">▲</span> Classement du risque</div>
+  <div class="nav-item" data-view="exposure" onclick="setView('exposure')"><span class="ic">◎</span> Exposition</div>
+  <div class="nav-item" data-view="alerts" onclick="setView('alerts')"><span class="ic">◆</span> Alertes</div>
+  <div class="nav-item" data-view="monitoring" onclick="setView('monitoring')"><span class="ic">⟳</span> Surveillance</div>
+  <div class="nav-item" data-view="method" onclick="setView('method')"><span class="ic">ⓘ</span> Méthodologie</div>
+  <div class="side-foot"><span class="live"></span><span id="footlive">Surveillance continue</span></div>
+</div>
+
+<div class="topbar">
+  <div class="who"><b>Analyse des dépendances</b></div>
+  <span class="spacer"></span>
+  <div class="search">🔍<input id="search" placeholder="Rechercher une CVE / un composant…" oninput="onSearch(this.value)"></div>
+  <select class="sbomsel" id="sbomSelect" onchange="loadSbom(this.value)"></select>
+  <div class="bell" title="Alertes" id="bellCount">🔔 0</div>
+</div>
+
+<div class="content">
+  <!-- VUE D'ENSEMBLE -->
+  <section class="view active" id="view-overview">
+    <h2 class="sec">Vue d'ensemble</h2>
+    <div class="panel"><h3>Résumé de l'analyse</h3><div class="psub" id="ovSub">—</div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="grid3">
+      <div class="panel"><h3>Risque par priorité</h3><div class="psub">Répartition des failles scorées</div><div id="prioBars"></div></div>
+      <div class="panel"><h3>Atteignabilité</h3><div class="psub">Le code vulnérable est-il appelé ?</div><div id="reachDonut"></div></div>
+      <div class="panel"><h3>Couverture d'analyse</h3><div class="psub">CVE avec un verdict (≠ UNKNOWN)</div>
+        <div class="gaugewrap"><div id="gauge"></div></div></div>
+    </div>
+    <div class="panel"><h3>Top risques</h3><div class="psub">Score /100 = CVSS + atteignabilité + exposition</div>
+      <table><thead><tr><th>#</th><th>CVE</th><th>Composant</th><th>Score</th><th>Priorité</th></tr></thead>
+      <tbody id="topBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- CLASSEMENT -->
+  <section class="view" id="view-risk">
+    <h2 class="sec">Classement du risque</h2>
+    <div class="chips" id="riskChips"></div>
+    <div class="panel">
+      <div class="psub" style="margin-bottom:12px">Clique sur une ligne pour voir <b>sur quoi repose le verdict</b> : méthode visée, chemin d'appel réel, endpoint exposé, calcul du score.</div>
+      <table><thead><tr><th>Score</th><th>Priorité</th><th>CVE</th><th>Composant</th><th>Atteignabilité</th><th>Accès</th><th>Preuve</th></tr></thead>
+      <tbody id="riskBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- EXPOSITION -->
+  <section class="view" id="view-exposure">
+    <h2 class="sec">Exposition × atteignabilité</h2>
+    <div class="chips" id="expoChips"></div>
+    <div class="panel">
+      <table><thead><tr><th>Niveau</th><th>CVE</th><th>Endpoint</th><th>Accès</th></tr></thead><tbody id="expoBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ALERTES -->
+  <section class="view" id="view-alerts">
+    <h2 class="sec">Alertes</h2>
+    <div class="chips" id="alertChips"></div>
+    <div class="panel">
+      <table><thead><tr><th>Statut</th><th>Priorité</th><th>CVE</th><th>Composant</th><th>Détection</th><th>Vues</th></tr></thead>
+      <tbody id="alertBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- SURVEILLANCE -->
+  <section class="view" id="view-monitoring">
+    <h2 class="sec">Surveillance continue</h2>
+    <div class="panel"><h3>Détection post-déploiement</h3>
+      <div class="psub" id="monSub">Nouvelles CVE apparues sur une version déjà déployée (sans nouveau commit).</div>
+      <table><thead><tr><th>CVE</th><th>Composant</th><th>Priorité</th><th>Statut</th><th>Détectée le</th></tr></thead>
+      <tbody id="pdBody"></tbody></table>
+    </div>
+    <div class="panel"><h3>Journal des passages de surveillance</h3>
+      <table><thead><tr><th>Date</th><th>SBOM analysées</th><th>Nouvelles</th><th>Réouvertes</th><th>Résolues</th></tr></thead>
+      <tbody id="runBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- MÉTHODOLOGIE -->
+  <section class="view" id="view-method">
+    <h2 class="sec">Méthodologie — comment lire les scores</h2>
+
+    <div class="panel">
+      <h3>Construction du score /100</h3>
+      <div class="psub">Chaque vulnérabilité est notée sur trois axes complémentaires, puis ajustée.</div>
+      <div class="formula">
+        <div class="fx"><div class="fl">Gravité</div><div class="fv">CVSS</div><div class="fr">0 → 40</div></div>
+        <div class="op">+</div>
+        <div class="fx"><div class="fl">Atteignabilité</div><div class="fv">Reachability</div><div class="fr">0 → 30</div></div>
+        <div class="op">+</div>
+        <div class="fx"><div class="fl">Exposition</div><div class="fv">Exposure</div><div class="fr">0 → 30</div></div>
+        <div class="op">=</div>
+        <div class="fx tot"><div class="fl">Priorité</div><div class="fv">Score /100</div><div class="fr">+ modificateurs</div></div>
+      </div>
+      <div class="note" style="margin-top:14px">
+        L'idée centrale : <b>ne pas prioriser sur la seule gravité CVSS</b>. Une faille très grave dans
+        une dépendance <b>jamais appelée</b> et <b>non exposée</b> est bien moins urgente qu'une faille
+        moyenne réellement <b>atteignable</b> depuis un <b>endpoint public</b>. Les trois axes répondent à
+        trois questions : « est-ce grave ? », « le code vulnérable est-il appelé ? », « un attaquant peut-il l'atteindre ? ».
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="sub">Seuils de priorité :</span>
+        <span class="badge b-CRITICAL">CRITICAL ≥ 80</span>
+        <span class="badge b-HIGH">HIGH ≥ 60</span>
+        <span class="badge b-MEDIUM">MEDIUM ≥ 35</span>
+        <span class="badge b-LOW">LOW &lt; 35</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- Atteignabilité -->
+      <div class="panel">
+        <h3>① Atteignabilité <span class="sub">(Reachability)</span></h3>
+        <div class="psub">« Le code vulnérable est-il réellement appelé par l'application ? »</div>
+        <div class="note">
+          Un <b>graphe d'appels</b> est construit à partir du bytecode (<code>javap</code>), en partant des
+          points d'entrée de l'application. On vérifie si la <b>méthode précise</b> porteuse de la faille
+          (catalogue <code>CVE → classe + méthode</code>) est atteinte. Au niveau d'un composant, on inspecte
+          les classes réellement utilisées du fat-jar (<code>BOOT-INF/lib</code>). Une dépendance transitive
+          jamais appelée n'ajoute presque rien au score.
+        </div>
+        <table class="mtable"><thead><tr><th>État</th><th>Signification</th><th>Pts</th></tr></thead><tbody>
+          <tr><td class="state">REACHABLE</td><td>La méthode vulnérable est atteinte depuis le code de l'appli — <b>risque réel</b>.</td><td><span class="pts pts-hi">+30</span></td></tr>
+          <tr><td class="state">INCOMPLETE</td><td>Appel <b>dynamique</b> (réflexion, JNDI… ex. Log4Shell) : impossible à confirmer statiquement, traité avec prudence.</td><td><span class="pts pts-mid">+15</span></td></tr>
+          <tr><td class="state">UNKNOWN</td><td>Le composant est utilisé, mais la méthode vulnérable précise n'est pas encore cataloguée.</td><td><span class="pts pts-mid">+15</span></td></tr>
+          <tr><td class="state">NOT_REACHED</td><td>Dépendance transitive <b>jamais appelée</b> par l'application — risque fortement réduit.</td><td><span class="pts pts-lo">+5</span></td></tr>
+        </tbody></table>
+      </div>
+
+      <!-- Exposition -->
+      <div class="panel">
+        <h3>② Exposition <span class="sub">(Exposure)</span></h3>
+        <div class="psub">« Le point d'entrée menant à la faille est-il accessible à un attaquant ? »</div>
+        <div class="note">
+          On recense les <b>endpoints Spring</b> (annotations <code>@GetMapping</code>, <code>@PostMapping</code>…)
+          et leur <b>contrôle d'accès</b> (Spring Security, gardes de session). Plus le chemin qui mène au
+          composant vulnérable est <b>public et non authentifié</b>, plus l'exposition — donc le score — est élevée.
+        </div>
+        <table class="mtable"><thead><tr><th>Niveau</th><th>Signification</th><th>Pts</th></tr></thead><tbody>
+          <tr><td class="state">PUBLIC_UNAUTHENTICATED</td><td>Atteignable via un endpoint <b>public, sans authentification</b>.</td><td><span class="pts pts-hi">+30</span></td></tr>
+          <tr><td class="state">AUTHENTICATED<br>ROLE_RESTRICTED<br>SESSION_GUARDED</td><td>Derrière une <b>authentification</b>, un <b>rôle</b> ou une <b>session</b> — surface réduite.</td><td><span class="pts pts-mid">+20</span></td></tr>
+          <tr><td class="state">INTERNAL</td><td>Aucun endpoint exposé n'y mène — usage <b>interne</b> uniquement.</td><td><span class="pts pts-lo">+10</span></td></tr>
+          <tr><td class="state">UNKNOWN</td><td>Exposition indéterminable (valeur médiane de prudence).</td><td><span class="pts pts-mid">+15</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>③ Gravité CVSS & modificateurs</h3>
+      <div class="psub">La gravité brute de la faille, puis deux ajustements liés à l'exploitation réelle.</div>
+      <div class="grid2">
+        <table class="mtable"><thead><tr><th>Score CVSS</th><th>Niveau</th><th>Pts</th></tr></thead><tbody>
+          <tr><td>≥ 9,0</td><td class="state">Critique</td><td><span class="pts pts-hi">+40</span></td></tr>
+          <tr><td>7,0 – 8,9</td><td class="state">Élevé</td><td><span class="pts pts-hi">+30</span></td></tr>
+          <tr><td>4,0 – 6,9</td><td class="state">Moyen</td><td><span class="pts pts-mid">+15</span></td></tr>
+          <tr><td>&lt; 4,0</td><td class="state">Faible</td><td><span class="pts pts-lo">+5</span></td></tr>
+          <tr><td>inconnu</td><td class="sub">non publié</td><td><span class="pts pts-unk">+15</span></td></tr>
+        </tbody></table>
+        <div>
+          <div class="note" style="margin-bottom:12px"><b>EPSS ≥ 50 %</b> (probabilité d'exploitation dans les 30 jours) → <span class="pts pts-mid">+10</span> au score.</div>
+          <div class="note" style="margin:0"><b>CISA KEV</b> (faille <b>activement exploitée</b> dans la nature) → la priorité est <b>relevée au minimum à HIGH</b>, quel que soit le score.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Exemple concret — Log4Shell (CVE-2021-44228)</h3>
+      <div class="formula">
+        <div class="fx"><div class="fl">CVSS 10,0</div><div class="fv">Critique</div><div class="fr">+40</div></div>
+        <div class="op">+</div>
+        <div class="fx"><div class="fl">Atteignab.</div><div class="fv">INCOMPLETE</div><div class="fr">+15</div></div>
+        <div class="op">+</div>
+        <div class="fx"><div class="fl">Exposition</div><div class="fv">PUBLIC</div><div class="fr">+30</div></div>
+        <div class="op">=</div>
+        <div class="fx tot"><div class="fl">Résultat</div><div class="fv">85 / 100</div><div class="fr">CRITICAL · KEV</div></div>
+      </div>
+      <div class="note" style="margin-top:12px;margin-bottom:0">
+        Gravité maximale, appel dynamique via JNDI (d'où <code>INCOMPLETE</code> et non <code>REACHABLE</code>),
+        exposé publiquement → <b>85/100, priorité CRITICAL</b>. Présente dans le catalogue CISA KEV, elle serait
+        de toute façon maintenue au moins en HIGH. C'est exactement le type de faille que la surveillance
+        post-déploiement doit faire remonter en premier.
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const COLORS={CRITICAL:'#e05561',HIGH:'#e59447',MEDIUM:'#d8c04a',LOW:'#4bbf7b',UNKNOWN:'#8b93a8',
+  REACHABLE:'#e05561',INCOMPLETE:'#e59447',NOT_REACHED:'#4bbf7b',
+  'ÉLEVÉE':'#e05561','MOYENNE':'#d8c04a','FAIBLE':'#4bbf7b','INDÉTERMINÉE':'#8b93a8'};
+const DATA={risk:[],expo:[],alerts:[],mon:null,reach:{},expoByCve:{}};
+let currentSbomId=null;
+function dlPdf(cve){ if(!currentSbomId) return; window.open(`/api/sboms/${currentSbomId}/report?cve=${encodeURIComponent(cve)}`,'_blank'); }
+let riskFilter='ALL', searchText='';
+const badge=v=>`<span class="badge b-${v||'UNKNOWN'}">${v||'?'}</span>`;
+const emptyRow=n=>`<tr><td colspan="${n}" class="empty">Aucune donnée.</td></tr>`;
+const shortPurl=p=>{ if(!p) return '—'; const s=p.replace(/^pkg:maven\//,''); const a=s.split('/'); return a[a.length-1]; };
+const fmtDate=s=>{ if(!s) return '—'; try{return new Date(s).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});}catch(e){return s;} };
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json();}
+
+function setView(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+v));
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.view===v));
+}
+function onSearch(t){ searchText=(t||'').toLowerCase(); setView('risk'); renderRisk(); }
+
+function donut(id,counts,order){
+  counts=counts||{}; const E=order.filter(k=>counts[k]).map(k=>({k,v:counts[k],c:COLORS[k]||'#8b93a8'}));
+  const tot=E.reduce((s,e)=>s+e.v,0), el=document.getElementById(id);
+  if(!tot){el.innerHTML='<div class="empty">Aucune donnée</div>';return;}
+  const r=50,cx=64,cy=64,C=2*Math.PI*r; let off=0;
+  const arcs=E.map(e=>{const len=e.v/tot*C;const s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${e.c}" stroke-width="16"
+    stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;off+=len;return s;}).join('');
+  el.innerHTML=`<div class="donut"><svg viewBox="0 0 128 128" width="138" height="138">${arcs}
+    <text x="64" y="64" text-anchor="middle" font-size="24" font-weight="700" fill="#e9eef6">${tot}</text>
+    <text x="64" y="82" text-anchor="middle" font-size="10" fill="#8b93a8">total</text></svg>
+    <div class="legend">${E.map(e=>`<div class="leg"><span class="dot" style="background:${e.c}"></span>${e.k} <b>${e.v}</b></div>`).join('')}</div></div>`;
+}
+function gauge(id,pct){
+  pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  const r=70,cx=90,cy=95,L=Math.PI*r;
+  const path=`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`;
+  document.getElementById(id).innerHTML=`<svg viewBox="0 0 180 115" width="200" height="128">
+    <path d="${path}" fill="none" stroke="#0f1622" stroke-width="16" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="${COLORS.LOW}" stroke-width="16" stroke-linecap="round"
+      stroke-dasharray="${(pct/100*L).toFixed(1)} ${L.toFixed(1)}"/>
+    <text x="90" y="88" text-anchor="middle" font-size="30" font-weight="800" fill="#e9eef6">${pct}%</text></svg>`;
+}
+function hbars(id,counts,order){
+  counts=counts||{}; const labels=order.filter(k=>counts[k]); const max=Math.max(1,...labels.map(k=>counts[k]));
+  const el=document.getElementById(id);
+  if(!labels.length){el.innerHTML='<div class="empty">Aucune donnée</div>';return;}
+  el.innerHTML=labels.map(k=>`<div class="bar-row"><span class="bar-label">${k}</span>
+    <span class="bar-track"><span class="bar-fill" style="width:${counts[k]/max*100}%;background:${COLORS[k]||'#8b93a8'}"></span></span>
+    <span class="bar-val">${counts[k]}</span></div>`).join('');
+}
+
+function chipBar(id,vals,onPick){
+  const el=document.getElementById(id);
+  el.innerHTML=vals.map((v,i)=>`<span class="chip-f ${i===0?'active':''}" data-v="${v}">${v==='ALL'?'Tous':v}</span>`).join('');
+  el.querySelectorAll('.chip-f').forEach(c=>c.onclick=()=>{el.querySelectorAll('.chip-f').forEach(x=>x.classList.remove('active'));c.classList.add('active');onPick(c.dataset.v);});
+}
+function renderTop(){
+  const t=[...DATA.risk].sort((a,b)=>b.score-a.score).slice(0,8);
+  document.getElementById('topBody').innerHTML=t.map((r,i)=>
+    `<tr><td class="sub">0${i+1}</td><td class="mono">${r.cve}</td>
+     <td class="mono" title="${r.component||''}">${shortPurl(r.component)}</td>
+     <td class="score">${r.score}/100</td><td>${badge(r.priority)}</td></tr>`).join('')||emptyRow(5);
+}
+function kv(label,val,mono){
+  if(val===undefined||val===null||val==='') val='—';
+  return `<div class="kv"><span class="ev-k">${label}</span><span class="ev-v ${mono?'mono':''}">${val}</span></div>`;
+}
+function reachEvidence(cve){
+  const re=DATA.reach[cve];
+  if(!re) return '<div class="ev-note">Aucune analyse d\'atteignabilité enregistrée pour cette CVE.</div>';
+  let chain;
+  if(re.call_path&&re.call_path.length){
+    chain=re.call_path.map(s=>`<span class="pathnode">${s}</span>`).join('<span class="patharr">→</span>');
+  }else if(re.state==='NOT_REACHED'){
+    chain='<span class="ev-note">Aucun appel vers ce sink depuis les points d\'entrée → code vulnérable jamais exécuté.</span>';
+  }else if(re.state==='INCOMPLETE'){
+    chain='<span class="ev-note">Appel dynamique (JNDI / réflexion) : non traçable statiquement, traité avec prudence.</span>';
+  }else{
+    chain='<span class="ev-note">Composant utilisé, mais la méthode vulnérable précise n\'est pas cataloguée.</span>';
+  }
+  return kv('Verdict',badge(re.state))+kv('Méthode visée (sink)',re.sink,true)
+       +kv('Point d\'entrée',re.entry_point,true)
+       +`<div class="kv"><span class="ev-k">Chemin d'appel observé</span><span class="ev-v">${chain}</span></div>`;
+}
+function expoEvidence(cve){
+  const ex=DATA.expoByCve[cve];
+  if(!ex) return '<div class="ev-note">Aucun croisement d\'exposition enregistré pour cette CVE.</div>';
+  const ep = ex.path ? `<span class="mono">${(ex.http_method||'')} ${ex.path}</span>`
+                     : '<span class="ev-note">Aucun endpoint exposé ne mène à ce composant (usage interne).</span>';
+  return kv('Niveau',badge(ex.exposure_level))
+       +`<div class="kv"><span class="ev-k">Endpoint réel</span><span class="ev-v">${ep}</span></div>`
+       +kv('Contrôle d\'accès',ex.access_control)+kv('Handler',ex.handler,true);
+}
+function toggleEv(i){
+  const el=document.getElementById('ev-'+i); if(!el) return;
+  const open = el.style.display!=='table-row';
+  el.style.display = open?'table-row':'none';
+  const c=document.getElementById('caret-'+i); if(c) c.textContent = open?'▾ masquer':'▸ preuve';
+}
+const _owner = node => node.slice(0, node.lastIndexOf('.'));
+const _tail2 = s => { const p=(s||'').split('.'); return p.slice(-2).join('.'); };
+const _lastSeg = s => (s||'').split('.').pop();
+function devExplanation(r){
+  const re = DATA.reach[r.cve] || {};
+  const ex = DATA.expoByCve[r.cve] || {};
+  const comp = shortPurl(r.component);
+  const st = re.state || r.reachability || 'UNKNOWN';
+  const sink = re.sink ? `<span class="mono">${_tail2(re.sink)}</span>` : 'la méthode vulnérable';
+  const P = [];
+  P.push(`La dépendance <b>${comp}</b> est concernée par <b>${r.cve}</b>.`);
+  if(st==='REACHABLE'){
+    const path = re.call_path||[];
+    const appPrefix = (re.entry_point||'').split('.').slice(0,2).join('.');
+    const libs = [...new Set(path.slice(1,-1).map(_owner).filter(o=>appPrefix && !o.startsWith(appPrefix)))];
+    if(libs.length){
+      P.push(`Ton code atteint ${sink} de façon <b>transitive</b> : il traverse ${libs.map(l=>`<span class="mono">${_lastSeg(l)}</span>`).join(' → ')} avant d'arriver au code vulnérable. La faille est donc <b>réellement exécutable</b>.`);
+    }else{
+      P.push(`Ton code appelle ${sink} <b>directement</b> : la faille est <b>réellement exécutable</b>.`);
+    }
+  }else if(st==='NOT_REACHED'){
+    P.push(`La dépendance est bien présente, mais <b>aucun chemin d'appel</b> de ton code (direct ou transitif) n'atteint ${sink}. La fonction fautive n'est jamais exécutée → le risque réel est <b>fortement réduit</b> (pas nul : les appels par réflexion/dynamiques ne sont pas couverts).`);
+  }else if(st==='INCOMPLETE'){
+    P.push(`Le point vulnérable est déclenché <b>dynamiquement</b> (réflexion, JNDI…), impossible à tracer statiquement. Par prudence, il est considéré comme <b>potentiellement atteignable</b>.`);
+  }else{
+    P.push(`La dépendance est utilisée, mais la méthode vulnérable exacte n'est pas cataloguée : atteignabilité <b>indéterminée</b>.`);
+  }
+  if(ex.path){
+    if((ex.access_control||'').startsWith('PUBLIC')){
+      P.push(`Ce chemin est exposé via un endpoint <b>public, sans authentification</b> (<span class="mono">${(ex.http_method||'')} ${ex.path}</span>) : un attaquant peut l'atteindre <b>sans compte</b>.`);
+    }else{
+      P.push(`L'accès passe par un endpoint <b>protégé</b> (<span class="mono">${(ex.http_method||'')} ${ex.path}</span>, ${ex.access_control}) : exploitation possible mais nécessitant un accès valide.`);
+    }
+  }else if(st!=='NOT_REACHED'){
+    P.push(`Aucun endpoint exposé ne mène à ce composant : la surface d'attaque est <b>interne</b>.`);
+  }
+  const extra = st==='NOT_REACHED'
+    ? ' (priorité moindre : la faille n\'est pas atteinte aujourd\'hui, mais le restera tant que la dépendance vulnérable est présente)' : '';
+  P.push(`<b>Bilan : ${r.score}/100 → priorité ${r.priority}.</b> Action recommandée : mettre à jour <b>${comp}</b> vers une version corrigée${extra}.`);
+  return P.map(p=>`<p class="devp">${p}</p>`).join('');
+}
+function renderRisk(){
+  const rows=DATA.risk.filter(r=>(riskFilter==='ALL'||r.priority===riskFilter)
+    && (!searchText || (r.cve+' '+(r.component||'')).toLowerCase().includes(searchText)));
+  document.getElementById('riskBody').innerHTML=rows.map((r,i)=>{
+    const mods=(r.modifiers&&r.modifiers.length)
+      ? `<div class="kv"><span class="ev-k">Modificateurs</span><span class="ev-v">${(Array.isArray(r.modifiers)?r.modifiers.join(' · '):r.modifiers)}</span></div>` : '';
+    const ev=`<tr class="evrow" id="ev-${i}" style="display:none"><td colspan="7"><div class="ev">
+        <div class="ev-sec ev-wide"><div class="ev-h">📖 Ce qui se passe — en clair<a class="pdfbtn" onclick="dlPdf('${r.cve}')">⤓ PDF de ce risque</a></div>${devExplanation(r)}</div>
+        <div class="ev-sec"><div class="ev-h">① Preuve d'atteignabilité</div>${reachEvidence(r.cve)}</div>
+        <div class="ev-sec"><div class="ev-h">② Preuve d'exposition</div>${expoEvidence(r.cve)}</div>
+        <div class="ev-sec"><div class="ev-h">③ Détail du score</div>
+          ${kv('Score CVSS',r.cvss_score)}
+          <div class="kv"><span class="ev-k">Calcul du score</span><span class="ev-v">${r.rationale||'—'}</span></div>
+          ${mods}</div>
+      </div></td></tr>`;
+    return `<tr class="riskrow" onclick="toggleEv(${i})">
+      <td class="score">${r.score}/100</td><td>${badge(r.priority)}</td><td class="mono">${r.cve}</td>
+      <td class="mono" title="${r.component||''}">${shortPurl(r.component)}</td><td>${r.reachability||'—'}</td>
+      <td class="sub">${r.access_control||'—'}</td><td class="caret" id="caret-${i}">▸ preuve</td></tr>${ev}`;
+  }).join('')||emptyRow(7);
+}
+function renderExpo(f='ALL'){
+  const rows=DATA.expo.filter(e=>f==='ALL'||e.exposure_level===f);
+  document.getElementById('expoBody').innerHTML=rows.map(e=>
+    `<tr><td>${badge(e.exposure_level)}</td><td class="mono">${e.cve}</td>
+     <td class="mono">${e.http_method} ${e.path}</td><td class="sub">${e.access_control||'—'}</td></tr>`).join('')||emptyRow(4);
+}
+function renderAlerts(f='ALL'){
+  const rows=DATA.alerts.filter(a=>f==='ALL'||a.priority===f);
+  document.getElementById('alertBody').innerHTML=rows.map(a=>
+    `<tr><td>${badge(a.status)}</td><td>${badge(a.priority)}</td><td class="mono">${a.cve}</td>
+     <td class="mono" title="${a.component_purl||''}">${shortPurl(a.component_purl)}</td>
+     <td>${a.post_deployment?'<span class="pill-pd">POST-DÉPLOIEMENT</span>':'<span class="sub">build</span>'}</td>
+     <td>${a.times_seen}</td></tr>`).join('')||emptyRow(6);
+}
+function renderMonitoring(){
+  const m=DATA.mon||{};
+  document.getElementById('pdBody').innerHTML=(m.post_deployment_alerts||[]).map(a=>
+    `<tr><td class="mono">${a.cve}</td><td class="mono">${shortPurl(a.component_purl)}</td>
+     <td>${badge(a.priority)}</td><td>${badge(a.status)}</td><td class="sub">${fmtDate(a.detected_at)}</td></tr>`
+  ).join('')||emptyRow(5);
+  document.getElementById('runBody').innerHTML=(m.runs||[]).map(r=>
+    `<tr><td class="sub">${fmtDate(r.started_at)}</td><td>${r.sboms_scanned}</td><td>${r.new_alerts}</td>
+     <td>${r.reopened}</td><td>${r.resolved}</td></tr>`).join('')||emptyRow(5);
+  document.getElementById('footlive').textContent = m.last_run? 'Dernier scan : '+fmtDate(m.last_run) : 'Aucun scan';
+}
+
+async function init(){
+  const sboms=await j('/api/sboms');
+  if(!sboms.length){document.getElementById('ovSub').textContent='Aucune SBOM importée — lance le pipeline puis recharge.';return;}
+  document.getElementById('sbomSelect').innerHTML=sboms.map((s,i)=>`<option value="${s.id}">Analyse ${i+1} · ${s.component_count} comp.</option>`).join('');
+  chipBar('riskChips',['ALL','CRITICAL','HIGH','MEDIUM','LOW'],v=>{riskFilter=v;renderRisk();});
+  chipBar('expoChips',['ALL','ÉLEVÉE','MOYENNE','FAIBLE','INDÉTERMINÉE'],renderExpo);
+  chipBar('alertChips',['ALL','CRITICAL','HIGH','MEDIUM','LOW'],renderAlerts);
+  loadSbom(sboms[0].id);
+}
+async function loadSbom(id){
+  currentSbomId=id;
+  const [sum,risk,expo,alerts,mon,reachRows]=await Promise.all([
+    j(`/api/sboms/${id}/summary`),j(`/api/sboms/${id}/risk`),
+    j(`/api/sboms/${id}/exposure`),j(`/api/sboms/${id}/alerts`),j(`/api/monitoring`),
+    j(`/api/sboms/${id}/reachability`)]);
+  DATA.risk=risk||[]; DATA.expo=expo||[]; DATA.alerts=alerts||[]; DATA.mon=mon||{};
+  // Indexation des preuves par CVE (pour le dépliage du Classement)
+  DATA.reach={}; (reachRows||[]).forEach(x=>{ const c=DATA.reach[x.cve];
+    if(!c || (x.call_path&&x.call_path.length) || x.sink) DATA.reach[x.cve]=x; });
+  DATA.expoByCve={}; (DATA.expo||[]).forEach(x=>{ if(!DATA.expoByCve[x.cve]) DATA.expoByCve[x.cve]=x; });
+
+  document.getElementById('ovSub').textContent=`CycloneDX ${sum.spec_version||'—'}`;
+  const openAlerts=DATA.alerts.filter(a=>a.status!=='RESOLVED').length;
+  document.getElementById('bellCount').innerHTML=`🔔 ${openAlerts}`;
+
+  const bp=sum.by_priority||{}, br=sum.by_reachability||{};
+  const crit=bp.CRITICAL||0, reach=br.REACHABLE||0;
+  document.getElementById('kpis').innerHTML=[
+    ['🧩','Composants',sum.components,''],
+    ['🐞','Vulnérabilités (CVE)',sum.vulnerabilities,''],
+    ['🌐','Endpoints',sum.endpoints,''],
+    ['🎯','Méthodes atteignables',reach,''],
+    ['⛔','Priorité CRITICAL',crit,'alert'],
+    ['🔔','Alertes ouvertes',openAlerts,'alert'],
+  ].map(([ic,l,n,c])=>`<div class="kpi ${c}"><div class="chip">${ic}</div><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+
+  hbars('prioBars',bp,['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN']);
+  donut('reachDonut',br,['REACHABLE','INCOMPLETE','UNKNOWN','NOT_REACHED']);
+  const totR=Object.values(br).reduce((s,v)=>s+v,0); const cov=totR?((totR-(br.UNKNOWN||0))/totR*100):0;
+  gauge('gauge',cov);
+  renderTop(); renderRisk(); renderExpo('ALL'); renderAlerts('ALL'); renderMonitoring();
+}
+init().catch(e=>{document.getElementById('ovSub').textContent='Erreur : '+e.message;});
+</script>
+</body>
+</html>

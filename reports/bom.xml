@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.5" serialNumber="urn:uuid:f1a93d73-3cb1-4361-8b60-b5b49068193a" version="1">
+  <metadata>
+    <timestamp>2026-12-02T22:14:15Z</timestamp>
+    <tools><tool><vendor>VulnShop PFE</vendor><name>sbom-from-maven-dependency-tree</name><version>1.0</version></tool></tools>
+    <component type="application" bom-ref="pkg:maven/com.vulnshop/vulnshop@1.0.0">
+      <group>com.vulnshop</group><name>vulnshop</name><version>1.0.0</version>
+      <purl>pkg:maven/com.vulnshop/vulnshop@1.0.0</purl>
+    </component>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-web@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-web</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-web@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-autoconfigure@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-autoconfigure</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-autoconfigure@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/jakarta.annotation/jakarta.annotation-api@1.3.5">
+      <group>jakarta.annotation</group><name>jakarta.annotation-api</name><version>1.3.5</version>
+      <purl>pkg:maven/jakarta.annotation/jakarta.annotation-api@1.3.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-json@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-json</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-json@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.13.4">
+      <group>com.fasterxml.jackson.datatype</group><name>jackson-datatype-jdk8</name><version>2.13.4</version>
+      <purl>pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.13.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.13.4">
+      <group>com.fasterxml.jackson.datatype</group><name>jackson-datatype-jsr310</name><version>2.13.4</version>
+      <purl>pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.13.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.module/jackson-module-parameter-names@2.13.4">
+      <group>com.fasterxml.jackson.module</group><name>jackson-module-parameter-names</name><version>2.13.4</version>
+      <purl>pkg:maven/com.fasterxml.jackson.module/jackson-module-parameter-names@2.13.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-tomcat@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-tomcat</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-tomcat@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@9.0.68">
+      <group>org.apache.tomcat.embed</group><name>tomcat-embed-core</name><version>9.0.68</version>
+      <purl>pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@9.0.68</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@9.0.68">
+      <group>org.apache.tomcat.embed</group><name>tomcat-embed-el</name><version>9.0.68</version>
+      <purl>pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@9.0.68</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@9.0.68">
+      <group>org.apache.tomcat.embed</group><name>tomcat-embed-websocket</name><version>9.0.68</version>
+      <purl>pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@9.0.68</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-web@5.3.23">
+      <group>org.springframework</group><name>spring-web</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-web@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-beans@5.3.23">
+      <group>org.springframework</group><name>spring-beans</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-beans@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-webmvc@5.3.23">
+      <group>org.springframework</group><name>spring-webmvc</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-webmvc@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-aop@5.3.23">
+      <group>org.springframework</group><name>spring-aop</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-aop@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-context@5.3.23">
+      <group>org.springframework</group><name>spring-context</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-context@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-expression@5.3.23">
+      <group>org.springframework</group><name>spring-expression</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-expression@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-thymeleaf@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-thymeleaf</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-thymeleaf@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.thymeleaf/thymeleaf-spring5@3.0.15.RELEASE">
+      <group>org.thymeleaf</group><name>thymeleaf-spring5</name><version>3.0.15.RELEASE</version>
+      <purl>pkg:maven/org.thymeleaf/thymeleaf-spring5@3.0.15.RELEASE</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.thymeleaf/thymeleaf@3.0.15.RELEASE">
+      <group>org.thymeleaf</group><name>thymeleaf</name><version>3.0.15.RELEASE</version>
+      <purl>pkg:maven/org.thymeleaf/thymeleaf@3.0.15.RELEASE</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.attoparser/attoparser@2.0.5.RELEASE">
+      <group>org.attoparser</group><name>attoparser</name><version>2.0.5.RELEASE</version>
+      <purl>pkg:maven/org.attoparser/attoparser@2.0.5.RELEASE</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.unbescape/unbescape@1.1.6.RELEASE">
+      <group>org.unbescape</group><name>unbescape</name><version>1.1.6.RELEASE</version>
+      <purl>pkg:maven/org.unbescape/unbescape@1.1.6.RELEASE</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.thymeleaf.extras/thymeleaf-extras-java8time@3.0.4.RELEASE">
+      <group>org.thymeleaf.extras</group><name>thymeleaf-extras-java8time</name><version>3.0.4.RELEASE</version>
+      <purl>pkg:maven/org.thymeleaf.extras/thymeleaf-extras-java8time@3.0.4.RELEASE</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-jdbc</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.zaxxer/HikariCP@4.0.3">
+      <group>com.zaxxer</group><name>HikariCP</name><version>4.0.3</version>
+      <purl>pkg:maven/com.zaxxer/HikariCP@4.0.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-jdbc@5.3.23">
+      <group>org.springframework</group><name>spring-jdbc</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-jdbc@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-tx@5.3.23">
+      <group>org.springframework</group><name>spring-tx</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-tx@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-actuator@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-actuator</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-actuator@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-actuator-autoconfigure</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-actuator@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-actuator</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-actuator@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/io.micrometer/micrometer-core@1.9.5">
+      <group>io.micrometer</group><name>micrometer-core</name><version>1.9.5</version>
+      <purl>pkg:maven/io.micrometer/micrometer-core@1.9.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.hdrhistogram/HdrHistogram@2.1.12">
+      <group>org.hdrhistogram</group><name>HdrHistogram</name><version>2.1.12</version>
+      <purl>pkg:maven/org.hdrhistogram/HdrHistogram@2.1.12</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.latencyutils/LatencyUtils@2.0.3">
+      <group>org.latencyutils</group><name>LatencyUtils</name><version>2.0.3</version>
+      <purl>pkg:maven/org.latencyutils/LatencyUtils@2.0.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.security/spring-security-crypto@5.7.4">
+      <group>org.springframework.security</group><name>spring-security-crypto</name><version>5.7.4</version>
+      <purl>pkg:maven/org.springframework.security/spring-security-crypto@5.7.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.h2database/h2@2.1.214">
+      <group>com.h2database</group><name>h2</name><version>2.1.214</version>
+      <purl>pkg:maven/com.h2database/h2@2.1.214</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework.boot/spring-boot-starter-log4j2@2.7.5">
+      <group>org.springframework.boot</group><name>spring-boot-starter-log4j2</name><version>2.7.5</version>
+      <purl>pkg:maven/org.springframework.boot/spring-boot-starter-log4j2@2.7.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.14.1">
+      <group>org.apache.logging.log4j</group><name>log4j-slf4j-impl</name><version>2.14.1</version>
+      <purl>pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.14.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-jul@2.14.1">
+      <group>org.apache.logging.log4j</group><name>log4j-jul</name><version>2.14.1</version>
+      <purl>pkg:maven/org.apache.logging.log4j/log4j-jul@2.14.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.slf4j/jul-to-slf4j@1.7.36">
+      <group>org.slf4j</group><name>jul-to-slf4j</name><version>1.7.36</version>
+      <purl>pkg:maven/org.slf4j/jul-to-slf4j@1.7.36</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.yaml/snakeyaml@1.30">
+      <group>org.yaml</group><name>snakeyaml</name><version>1.30</version>
+      <purl>pkg:maven/org.yaml/snakeyaml@1.30</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.commons/commons-text@1.9">
+      <group>org.apache.commons</group><name>commons-text</name><version>1.9</version>
+      <purl>pkg:maven/org.apache.commons/commons-text@1.9</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.commons/commons-lang3@3.12.0">
+      <group>org.apache.commons</group><name>commons-lang3</name><version>3.12.0</version>
+      <purl>pkg:maven/org.apache.commons/commons-lang3@3.12.0</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/commons-collections/commons-collections@3.2.1">
+      <group>commons-collections</group><name>commons-collections</name><version>3.2.1</version>
+      <purl>pkg:maven/commons-collections/commons-collections@3.2.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/commons-fileupload/commons-fileupload@1.3.1">
+      <group>commons-fileupload</group><name>commons-fileupload</name><version>1.3.1</version>
+      <purl>pkg:maven/commons-fileupload/commons-fileupload@1.3.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/commons-io/commons-io@2.2">
+      <group>commons-io</group><name>commons-io</name><version>2.2</version>
+      <purl>pkg:maven/commons-io/commons-io@2.2</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.thoughtworks.xstream/xstream@1.4.5">
+      <group>com.thoughtworks.xstream</group><name>xstream</name><version>1.4.5</version>
+      <purl>pkg:maven/com.thoughtworks.xstream/xstream@1.4.5</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/xmlpull/xmlpull@1.1.3.1">
+      <group>xmlpull</group><name>xmlpull</name><version>1.1.3.1</version>
+      <purl>pkg:maven/xmlpull/xmlpull@1.1.3.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/xpp3/xpp3_min@1.1.4c">
+      <group>xpp3</group><name>xpp3_min</name><version>1.1.4c</version>
+      <purl>pkg:maven/xpp3/xpp3_min@1.1.4c</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2">
+      <group>com.fasterxml.jackson.core</group><name>jackson-databind</name><version>2.13.2</version>
+      <purl>pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.2</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.4">
+      <group>com.fasterxml.jackson.core</group><name>jackson-annotations</name><version>2.13.4</version>
+      <purl>pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.13.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.4">
+      <group>com.fasterxml.jackson.core</group><name>jackson-core</name><version>2.13.4</version>
+      <purl>pkg:maven/com.fasterxml.jackson.core/jackson-core@2.13.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1">
+      <group>org.apache.logging.log4j</group><name>log4j-core</name><version>2.14.1</version>
+      <purl>pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1">
+      <group>org.apache.logging.log4j</group><name>log4j-api</name><version>2.14.1</version>
+      <purl>pkg:maven/org.apache.logging.log4j/log4j-api@2.14.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/mysql/mysql-connector-java@8.0.11">
+      <group>mysql</group><name>mysql-connector-java</name><version>8.0.11</version>
+      <purl>pkg:maven/mysql/mysql-connector-java@8.0.11</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.bouncycastle/bcprov-jdk15on@1.64">
+      <group>org.bouncycastle</group><name>bcprov-jdk15on</name><version>1.64</version>
+      <purl>pkg:maven/org.bouncycastle/bcprov-jdk15on@1.64</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.alibaba/fastjson@1.2.24">
+      <group>com.alibaba</group><name>fastjson</name><version>1.2.24</version>
+      <purl>pkg:maven/com.alibaba/fastjson@1.2.24</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.google.guava/guava@24.1.1-jre">
+      <group>com.google.guava</group><name>guava</name><version>24.1.1-jre</version>
+      <purl>pkg:maven/com.google.guava/guava@24.1.1-jre</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.google.code.findbugs/jsr305@1.3.9">
+      <group>com.google.code.findbugs</group><name>jsr305</name><version>1.3.9</version>
+      <purl>pkg:maven/com.google.code.findbugs/jsr305@1.3.9</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.checkerframework/checker-compat-qual@2.0.0">
+      <group>org.checkerframework</group><name>checker-compat-qual</name><version>2.0.0</version>
+      <purl>pkg:maven/org.checkerframework/checker-compat-qual@2.0.0</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.google.errorprone/error_prone_annotations@2.1.3">
+      <group>com.google.errorprone</group><name>error_prone_annotations</name><version>2.1.3</version>
+      <purl>pkg:maven/com.google.errorprone/error_prone_annotations@2.1.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.google.j2objc/j2objc-annotations@1.1">
+      <group>com.google.j2objc</group><name>j2objc-annotations</name><version>1.1</version>
+      <purl>pkg:maven/com.google.j2objc/j2objc-annotations@1.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.mojo/animal-sniffer-annotations@1.14">
+      <group>org.codehaus.mojo</group><name>animal-sniffer-annotations</name><version>1.14</version>
+      <purl>pkg:maven/org.codehaus.mojo/animal-sniffer-annotations@1.14</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/commons-beanutils/commons-beanutils@1.9.3">
+      <group>commons-beanutils</group><name>commons-beanutils</name><version>1.9.3</version>
+      <purl>pkg:maven/commons-beanutils/commons-beanutils@1.9.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.dom4j/dom4j@2.1.1">
+      <group>org.dom4j</group><name>dom4j</name><version>2.1.1</version>
+      <purl>pkg:maven/org.dom4j/dom4j@2.1.1</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.groovy/groovy@3.0.9">
+      <group>org.codehaus.groovy</group><name>groovy</name><version>3.0.9</version>
+      <purl>pkg:maven/org.codehaus.groovy/groovy@3.0.9</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.mvel/mvel2@2.4.4.Final">
+      <group>org.mvel</group><name>mvel2</name><version>2.4.4.Final</version>
+      <purl>pkg:maven/org.mvel/mvel2@2.4.4.Final</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/net.minidev/json-smart@2.3">
+      <group>net.minidev</group><name>json-smart</name><version>2.3</version>
+      <purl>pkg:maven/net.minidev/json-smart@2.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/net.minidev/accessors-smart@1.2">
+      <group>net.minidev</group><name>accessors-smart</name><version>1.2</version>
+      <purl>pkg:maven/net.minidev/accessors-smart@1.2</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.ow2.asm/asm@5.0.4">
+      <group>org.ow2.asm</group><name>asm</name><version>5.0.4</version>
+      <purl>pkg:maven/org.ow2.asm/asm@5.0.4</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.commons/commons-compress@1.20">
+      <group>org.apache.commons</group><name>commons-compress</name><version>1.20</version>
+      <purl>pkg:maven/org.apache.commons/commons-compress@1.20</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/ognl/ognl@3.1.12">
+      <group>ognl</group><name>ognl</name><version>3.1.12</version>
+      <purl>pkg:maven/ognl/ognl@3.1.12</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.javassist/javassist@3.20.0-GA">
+      <group>org.javassist</group><name>javassist</name><version>3.20.0-GA</version>
+      <purl>pkg:maven/org.javassist/javassist@3.20.0-GA</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/commons-jxpath/commons-jxpath@1.3">
+      <group>commons-jxpath</group><name>commons-jxpath</name><version>1.3</version>
+      <purl>pkg:maven/commons-jxpath/commons-jxpath@1.3</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.velocity/velocity-engine-core@2.2">
+      <group>org.apache.velocity</group><name>velocity-engine-core</name><version>2.2</version>
+      <purl>pkg:maven/org.apache.velocity/velocity-engine-core@2.2</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.slf4j/slf4j-api@1.7.36">
+      <group>org.slf4j</group><name>slf4j-api</name><version>1.7.36</version>
+      <purl>pkg:maven/org.slf4j/slf4j-api@1.7.36</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-core@5.3.23">
+      <group>org.springframework</group><name>spring-core</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-core@5.3.23</purl>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.springframework/spring-jcl@5.3.23">
+      <group>org.springframework</group><name>spring-jcl</name><version>5.3.23</version>
+      <purl>pkg:maven/org.springframework/spring-jcl@5.3.23</purl>
+    </component>
+  </components>
+</bom>
